@@ -1,0 +1,72 @@
+<UserControl x:Class="Bakko.App.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="36,30,36,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,20">
+            <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Command="{Binding RefreshCommand}" VerticalAlignment="Top">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" Margin="0,0,8,0" />
+                    <TextBlock Text="Atualizar" />
+                </StackPanel>
+            </Button>
+            <StackPanel>
+                <TextBlock Text="Histórico" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="Cada linha é o backup de um banco de dados." Style="{StaticResource PageSubtitle}" />
+            </StackPanel>
+        </DockPanel>
+
+        <DockPanel Grid.Row="1" Margin="0,0,0,12">
+            <ComboBox Width="200" ItemsSource="{Binding StatusFilters}" SelectedValuePath="Value" DisplayMemberPath="Label"
+                      SelectedValue="{Binding StatusFilter}" />
+            <TextBlock Text="{Binding Summary}" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="14,0,0,0" />
+        </DockPanel>
+
+        <DataGrid Grid.Row="2" ItemsSource="{Binding Runs}" SelectedItem="{Binding SelectedRun}">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Header="Status" Width="110">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ContentControl Style="{StaticResource StatusBadge}" Tag="{Binding StatusKind}" Content="{Binding StatusText}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Início" Binding="{Binding StartedText}" Width="150" />
+                <DataGridTextColumn Header="Rotina" Binding="{Binding JobName}" Width="*" />
+                <DataGridTextColumn Header="Banco" Binding="{Binding DatabaseName}" Width="*" />
+                <DataGridTextColumn Header="Duração" Binding="{Binding DurationText}" Width="90" />
+                <DataGridTextColumn Header="Tamanho" Binding="{Binding SizeText}" Width="90" />
+                <DataGridTextColumn Header="Origem" Binding="{Binding TriggerKind}" Width="90" />
+                <DataGridTemplateColumn Width="56">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource GhostButton}" Command="{Binding OpenFolderCommand}" Padding="8,5"
+                                    ToolTip="Mostrar arquivo na pasta"
+                                    Visibility="{Binding HasFile, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}" />
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Detalhes da execução selecionada -->
+        <Border Grid.Row="3" Style="{StaticResource Card}" Margin="0,14,0,0" Padding="18,14"
+                Visibility="{Binding SelectedRun, Converter={StaticResource NotNullToVis}}">
+            <StackPanel>
+                <TextBlock Text="Detalhes" Style="{StaticResource FieldLabel}" Margin="0,0,0,6" />
+                <TextBox Text="{Binding SelectedRun.FilePath, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Padding="0"
+                         Visibility="{Binding SelectedRun.HasFile, Converter={StaticResource BoolToVis}}" Margin="0,0,0,6" />
+                <TextBox Text="{Binding SelectedRun.Message, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="120"
+                         VerticalScrollBarVisibility="Auto" BorderThickness="0" Padding="0" Foreground="{StaticResource MutedTextBrush}" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

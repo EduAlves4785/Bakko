@@ -1,0 +1,141 @@
+<UserControl x:Class="Bakko.App.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="36,30,36,36">
+
+            <!-- Cabeçalho -->
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Command="{Binding RefreshCommand}" VerticalAlignment="Top">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" Margin="0,0,8,0" />
+                        <TextBlock Text="Atualizar" />
+                    </StackPanel>
+                </Button>
+                <StackPanel>
+                    <TextBlock Text="Painel" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="Visão geral dos seus backups de PostgreSQL." Style="{StaticResource PageSubtitle}" />
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Primeiros passos -->
+            <Border Style="{StaticResource Card}" Margin="0,22,0,0" Background="{StaticResource MintBrush}"
+                    BorderBrush="{StaticResource PrimaryBrush}"
+                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="Cadastrar servidor"
+                            Command="{Binding GoToServersCommand}" VerticalAlignment="Center" />
+                    <StackPanel>
+                        <TextBlock Text="Bem-vindo ao Bakko!" Style="{StaticResource SectionTitle}" Foreground="{StaticResource ForestBrush}" />
+                        <TextBlock Margin="0,4,16,0" TextWrapping="Wrap" Foreground="{StaticResource ForestBrush}"
+                                   Text="Comece cadastrando um servidor PostgreSQL. Depois crie uma rotina dizendo quais bancos copiar, quando e para onde." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Alertas -->
+            <Border Style="{StaticResource WarningBanner}" Margin="0,16,0,0"
+                    Visibility="{Binding PgDumpMissing, Converter={StaticResource BoolToVis}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="Configurar"
+                            Command="{Binding GoToSettingsCommand}" Padding="12,6" />
+                    <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,12,0" DockPanel.Dock="Left" />
+                    <TextBlock VerticalAlignment="Center" TextWrapping="Wrap"
+                               Text="O pg_dump não foi encontrado. Sem ele não é possível fazer backups." />
+                </DockPanel>
+            </Border>
+
+            <Border Style="{StaticResource WarningBanner}" Margin="0,12,0,0"
+                    Visibility="{Binding ServiceNotRunning, Converter={StaticResource BoolToVis}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="Configurar"
+                            Command="{Binding GoToSettingsCommand}" Padding="12,6" />
+                    <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,12,0" DockPanel.Dock="Left" />
+                    <TextBlock VerticalAlignment="Center" TextWrapping="Wrap">
+                        <Run Text="O serviço de agendamento está" /> <Run Text="{Binding ServiceStatusText, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=". Os backups agendados só rodam com o serviço em execução." />
+                    </TextBlock>
+                </DockPanel>
+            </Border>
+
+            <!-- Indicadores -->
+            <UniformGrid Columns="4" Margin="-8,18,-8,0">
+                <Border Style="{StaticResource Card}" Margin="8">
+                    <StackPanel>
+                        <TextBlock Text="SERVIDORES" Style="{StaticResource FieldLabel}" Margin="0" />
+                        <TextBlock Text="{Binding ServerCount}" FontSize="30" FontWeight="SemiBold" Margin="0,8,0,0" />
+                        <TextBlock Text="PostgreSQL cadastrados" Style="{StaticResource MutedText}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="8">
+                    <StackPanel>
+                        <TextBlock Text="ROTINAS ATIVAS" Style="{StaticResource FieldLabel}" Margin="0" />
+                        <TextBlock Text="{Binding ActiveJobCount}" FontSize="30" FontWeight="SemiBold" Margin="0,8,0,0" />
+                        <TextBlock Style="{StaticResource MutedText}">
+                            <Run Text="de" /> <Run Text="{Binding TotalJobCount, Mode=OneWay}" /> <Run Text="cadastradas" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="8">
+                    <StackPanel>
+                        <TextBlock Text="ÚLTIMOS 7 DIAS" Style="{StaticResource FieldLabel}" Margin="0" />
+                        <TextBlock FontSize="30" FontWeight="SemiBold" Margin="0,8,0,0" Foreground="{StaticResource PrimaryHoverBrush}"
+                                   Text="{Binding SuccessLast7Days}" />
+                        <TextBlock Style="{StaticResource MutedText}">
+                            <Run Text="backups ok ·" /> <Run Text="{Binding FailedLast7Days, Mode=OneWay}" /> <Run Text="falha(s) ·" /> <Run Text="{Binding TotalSizeLast7Days, Mode=OneWay}" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="8">
+                    <StackPanel>
+                        <TextBlock Text="PRÓXIMO BACKUP" Style="{StaticResource FieldLabel}" Margin="0" />
+                        <TextBlock Text="{Binding NextRunText}" FontSize="20" FontWeight="SemiBold" Margin="0,13,0,5" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding NextRunJob}" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Execuções recentes -->
+            <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="Ver histórico completo"
+                                Command="{Binding GoToHistoryCommand}" />
+                        <TextBlock Text="Execuções recentes" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <TextBlock Text="Nenhum backup executado ainda." Style="{StaticResource MutedText}" Margin="0,8"
+                               Visibility="{Binding HasNoRuns, Converter={StaticResource BoolToVis}}" />
+
+                    <ItemsControl ItemsSource="{Binding RecentRuns}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,11">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="100" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="160" />
+                                            <ColumnDefinition Width="90" />
+                                        </Grid.ColumnDefinitions>
+                                        <ContentControl Style="{StaticResource StatusBadge}" Tag="{Binding StatusKind}" Content="{Binding StatusText}" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis">
+                                                <Run Text="{Binding DatabaseName, Mode=OneWay}" />
+                                                <Run Text="·" Foreground="{StaticResource MutedTextBrush}" />
+                                                <Run Text="{Binding JobName, Mode=OneWay}" FontWeight="Normal" Foreground="{StaticResource MutedTextBrush}" />
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding Message}" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                                                       Visibility="{Binding Message, Converter={StaticResource NotNullToVis}}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding StartedFriendly}" Style="{StaticResource MutedText}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="3" Text="{Binding SizeText}" Style="{StaticResource MutedText}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

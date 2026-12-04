@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <!-- Só para o ícone da área de notificação (NotifyIcon), que o WPF não tem. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>Bakko.App</RootNamespace>
+    <AssemblyName>Bakko</AssemblyName>
+    <ApplicationIcon>Assets\Bakko.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Bakko.ico" />
+  </ItemGroup>
+
+  <!-- Evita conflitos de nomes (Application, UserControl...) entre WPF e Windows Forms. -->
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bakko.Core\Bakko.Core.csproj" />
+    <!-- Copia o Bakko.Service.exe para a mesma pasta do app, para a tela de Configurações instalar o serviço. -->
+    <ProjectReference Include="..\Bakko.Service\Bakko.Service.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.15" />
+  </ItemGroup>
+
+</Project>
